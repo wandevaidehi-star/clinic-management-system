@@ -1,0 +1,33 @@
+# Render Blueprint
+# See https://render.com/docs/blueprint-spec for details
+
+services:
+  - type: web
+    name: clinic-appointment-api
+    runtime: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: clinic-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+      - key: FRONTEND_URL
+        value: https://your-frontend.netlify.app
+      - key: PYTHON_VERSION
+        value: 3.11.11
+
+databases:
+  - name: clinic-db
+    region: oregon
+    plan: free
+    databaseName: clinic
+    user: clinic_user
